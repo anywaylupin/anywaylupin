@@ -1,5 +1,6 @@
-// @ts-check
 import js from '@eslint/js';
+import type { Linter } from 'eslint';
+import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
 import astro from 'eslint-plugin-astro';
 import importX from 'eslint-plugin-import-x';
@@ -7,7 +8,7 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   { ignores: ['.astro', 'dist', 'node_modules'] },
   js.configs.recommended,
   tseslint.configs.strict,
@@ -42,7 +43,8 @@ export default tseslint.config(
    * SonarQube's own rules (SonarJS, by SonarSource), as code style: low cognitive complexity, no duplicated branches or strings,
    * no nested ternaries, no dead code, no hard-coded secrets. Findings are fixed in the code, not switched off.
    */
-  sonarjs.configs.recommended,
+  // The plugin types its presets loosely (flat or legacy); this one is flat.
+  sonarjs.configs?.recommended as Linter.Config,
   {
     /**
      * Imports in one order everywhere, fixed by `pnpm lint:fix`: Node's own, then packages, then relative paths,
