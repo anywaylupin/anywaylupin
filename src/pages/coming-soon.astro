@@ -1,0 +1,263 @@
+---
+import Icon from '../components/Icon.astro';
+import Layout from '../layouts/Layout.astro';
+
+const headline = 'coming soon.';
+const links = [
+  {
+    label: 'github',
+    href: 'https://github.com/anywaylupin',
+    icon: 'github'
+  },
+  {
+    label: 'linkedin',
+    href: 'https://www.linkedin.com/in/lupinnguyen/',
+    icon: 'linkedin'
+  }
+] as const;
+---
+
+<Layout title="anywaylupin — coming soon">
+  <p class="masthead" data-magnet>
+    anywaylupin
+  </p>
+  <main>
+    <h1 aria-label={headline}>
+      {[...headline].map((ch, i) => (
+        <span aria-hidden="true" style={`--i:${i};--d:${i * 110 + ((i * 37) % 5) * 22}ms`}>
+          {ch === ' ' ? ' ' : ch}
+        </span>
+      ))}
+    </h1>
+    <nav aria-label="profiles">
+      {links.map(({ label, href, icon }, n) => (
+        <a href={href} target="_blank" rel="noopener" data-magnet aria-label={label} style={`--n:${n}`}>
+          <Icon name={icon} class="icon" />
+          <span aria-hidden="true">
+            {[...label].map((ch, j) => (
+              <span class="ch" style={`--j:${j}`}>
+                {ch}
+              </span>
+            ))}
+          </span>
+          <svg class="line" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 5.5L99 2" pathLength="1" vector-effect="non-scaling-stroke" />
+          </svg>
+        </a>
+      ))}
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  /* cursor-driven motion goes on `translate`, idle motion on `transform`, so they stack */
+  [data-magnet],
+  h1 span {
+    transition:
+      translate 0.55s var(--tick),
+      font-weight 0.55s var(--tick);
+  }
+
+  /* follow the cursor instantly; only the release back to rest is eased */
+  h1 span[data-near],
+  .masthead[data-near],
+  a[data-near] {
+    transition: none;
+  }
+
+  .masthead {
+    position: fixed;
+    top: clamp(1rem, 3vw, 1.75rem);
+    left: clamp(1rem, 3vw, 1.75rem);
+    margin: 0;
+    padding: 0.3rem 0.6rem 0.35rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  main {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.75rem, 9vw, 6.5rem);
+    font-weight: 400;
+    font-variation-settings: 'opsz' 72;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  /* load: typewriter strikes letter by letter, uneven rhythm. idle: letterpress misregistration, stepped like a printing press */
+  h1 span {
+    display: inline-block;
+    animation:
+      strike 0.5s linear var(--d) both,
+      press calc(2.4s + var(--i) * 0.17s) var(--tick) calc(1.4s + var(--i) * 0.11s) infinite;
+  }
+  /* letter appears in one hit, heavy and low, then settles: no easing between frames */
+  @keyframes strike {
+    0% {
+      opacity: 0;
+      animation-timing-function: var(--tick);
+    }
+    8% {
+      opacity: 1;
+      transform: translateY(0.02em) scale(1.015);
+      filter: blur(0.3px);
+      animation-timing-function: var(--tick);
+    }
+    30% {
+      opacity: 0.92;
+      transform: translateY(0.006em);
+      filter: none;
+      animation-timing-function: var(--tick);
+    }
+    55% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes press {
+    0% {
+      transform: none;
+    }
+    25% {
+      transform: translate(0.005em, -0.003em) rotate(0.25deg);
+    }
+    50% {
+      transform: translate(-0.003em, 0.004em) rotate(-0.15deg);
+    }
+    75% {
+      transform: translate(0.002em, 0.002em) rotate(0.1deg);
+    }
+  }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.5rem, 5vw, 3rem);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    font-size: clamp(1rem, 2.5vw, 1.125rem);
+    color: var(--ink);
+    text-decoration: none;
+    position: relative;
+    transition: translate 0.55s var(--tick);
+    /* entrance: links go one after another once the headline has typed in */
+    --at: calc(1.8s + var(--n) * 0.35s);
+  }
+  /* fill 'backwards' only, so the finished entrance doesn't block hover transforms */
+  a :global(.icon) {
+    animation: stamp 0.45s var(--tick) var(--at) backwards;
+  }
+  a .ch {
+    display: inline-block;
+    animation: strike 0.4s linear calc(var(--at) + 0.2s + var(--j) * 55ms) backwards;
+  }
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.7) rotate(-14deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.92) rotate(2deg);
+    }
+  }
+  /* hand-drawn underline: one wobbly pen stroke that draws in on hover and erases on leave */
+  a .line {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -3px;
+    width: calc(100% + 4px);
+    height: 7px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: url(#ink);
+    transition: stroke-dashoffset 0.45s var(--tick);
+  }
+  a:hover .line,
+  a:focus-visible .line {
+    stroke-dashoffset: 0;
+  }
+  a :global(.icon) {
+    width: 1.2em;
+    height: 1.2em;
+    filter: url(#ink);
+    fill: currentColor;
+    transition: transform 0.4s var(--tick);
+  }
+  a:hover :global(.icon),
+  a:focus-visible :global(.icon) {
+    transform: rotate(-5deg) scale(1.06);
+  }
+  a:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 6px;
+  }
+</style>
+
+<script>
+  // headline letters swell in place near the cursor; masthead and links pull toward it
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const letters = [...document.querySelectorAll<HTMLElement>('h1 span')];
+    const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnet]')];
+    const offset = new WeakMap<HTMLElement, [number, number]>();
+    let x = -1e4,
+      y = -1e4,
+      frame = 0;
+
+    // measure from the resting position, not the displaced one, so elements don't feed back on themselves
+    const center = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      const [ox, oy] = offset.get(el) ?? [0, 0];
+      return [r.left + r.width / 2 - ox, r.top + r.height / 2 - oy];
+    };
+    const place = (el: HTMLElement, tx: number, ty: number) => {
+      offset.set(el, [tx, ty]);
+      el.style.translate = `${tx}px ${ty}px`;
+    };
+
+    const update = () => {
+      frame = 0;
+      for (const el of letters) {
+        const [cx, cy] = center(el);
+        const dx = cx - x,
+          dy = cy - y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = Math.max(0, 1 - d / 280) ** 1.2;
+        el.toggleAttribute('data-near', f > 0);
+        el.style.fontWeight = String(Math.round(400 + 300 * f));
+      }
+      for (const el of magnets) {
+        const [cx, cy] = center(el);
+        const dx = x - cx,
+          dy = y - cy;
+        const f = Math.max(0, 1 - Math.hypot(dx, dy) / 120);
+        el.toggleAttribute('data-near', f > 0);
+        place(el, dx * f * 0.2, dy * f * 0.2);
+      }
+    };
+    const move = (nx: number, ny: number) => {
+      x = nx;
+      y = ny;
+      frame ||= requestAnimationFrame(update);
+    };
+    addEventListener('pointermove', (e) => move(e.clientX, e.clientY));
+    document.documentElement.addEventListener('pointerleave', () => move(-1e4, -1e4));
+  }
+</script>

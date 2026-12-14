@@ -1,0 +1,204 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&display=swap"
+    />
+    <style is:global>
+      :root {
+        --paper: #f4f1ea;
+        --ink: #1f1c18;
+        /* classic symmetric sine curve: smooth, but without the modern long-tail snap */
+        --tick: cubic-bezier(0.45, 0, 0.55, 1);
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-content: center;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Newsreader', Georgia, serif;
+        text-align: center;
+        animation: flicker 0.9s linear both;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* ink-dust grain on the paper, re-shuffled ~2x a second like a quiet waiting screen; the cursor wipes a clean spot */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12  0 0 0 0 .11  0 0 0 0 .09  0 0 0 1.2 -.76'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        animation: grain 2.5s steps(1, jump-end) infinite;
+        mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent 40px, #000 150px);
+      }
+      @keyframes grain {
+        0% {
+          background-position: 0 0;
+        }
+        20% {
+          background-position: -37px 54px;
+        }
+        40% {
+          background-position: 81px -23px;
+        }
+        60% {
+          background-position: -62px -88px;
+        }
+        80% {
+          background-position: 45px 71px;
+        }
+      }
+
+      /* drawn ink cursor (mouse only): slim dart tilted like the system arrow, goes hollow over links */
+      html.ink-cursor,
+      html.ink-cursor * {
+        cursor: none;
+      }
+      #cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 10;
+        width: 32px;
+        height: 32px;
+        pointer-events: none;
+        opacity: 0;
+      }
+      #cursor.on {
+        opacity: 1;
+      }
+      #cursor svg {
+        width: 32px;
+        height: 32px;
+        overflow: visible;
+      }
+      #cursor path {
+        stroke-linejoin: round;
+        transition:
+          fill 0.28s var(--tick),
+          stroke-width 0.28s var(--tick);
+      }
+      #cursor .halo {
+        fill: var(--paper);
+        stroke: var(--paper);
+        stroke-width: 4;
+      }
+      #cursor .tri {
+        fill: var(--ink);
+        stroke: var(--ink);
+        stroke-width: 2;
+      }
+      #cursor.hot .halo {
+        fill: transparent;
+        stroke-width: 3.6;
+      }
+      #cursor.hot .tri {
+        fill: transparent;
+        stroke-width: 1.6;
+      }
+
+      /* old projector flicker over the whole page on load */
+      @keyframes flicker {
+        0% {
+          opacity: 0;
+        }
+        15% {
+          opacity: 0.85;
+        }
+        25% {
+          opacity: 0.6;
+        }
+        40% {
+          opacity: 0.95;
+        }
+        55% {
+          opacity: 0.85;
+        }
+        70%,
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- rough, hand-inked edges with speckles where the ink didn't take, like cheap newsprint -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="wobble" />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="wobble"
+          scale="1.8"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="rough"
+        />
+        <feTurbulence type="fractalNoise" baseFrequency="1.6" seed="9" result="grain" />
+        <feColorMatrix
+          in="grain"
+          type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -1.9"
+          result="speckle"
+        />
+        <feComposite in="rough" in2="speckle" operator="in" />
+      </filter>
+    </svg>
+    <div id="cursor" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <path class="halo" d="M4 3L16.5 16.2L4.5 21.2z" />
+        <path class="tri" d="M4 3L16.5 16.2L4.5 21.2z" />
+      </svg>
+    </div>
+    <slot />
+
+    <script>
+      // drawn cursor follows the mouse with no easing; tip of the dart (4,3) is the hotspot
+      const cursor = document.getElementById('cursor');
+      if (cursor && matchMedia('(pointer: fine)').matches) {
+        document.documentElement.classList.add('ink-cursor');
+        addEventListener('pointermove', (e) => {
+          cursor.style.transform = `translate(${e.clientX - 4}px, ${e.clientY - 3}px)`;
+          cursor.classList.add('on');
+          document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
+          document.documentElement.style.setProperty('--my', `${e.clientY}px`);
+          cursor.classList.toggle('hot', !!(e.target as Element).closest('a'));
+        });
+        document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('on'));
+      }
+    </script>
+  </body>
+</html>
