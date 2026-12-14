@@ -6,4 +6,4 @@ I care about interfaces that feel alive without getting in the way, and I'm grow
 
 Outside of work, I'm interested in where technology meets mathematics and machine learning, and I spend my free time learning languages and building things for myself.
 
-You can find me at [anywaylup.in](https://anywaylup.in/) and on [LinkedIn](https://www.linkedin.com/in/lupinnguyen/).
+You can find me at [anywaylup.in](https://anywaylup.in/) and on [LinkedIn](https://www.linkedin.com/in/anywaylupin/).
